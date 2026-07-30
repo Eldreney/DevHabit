@@ -13,7 +13,8 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.ReturnHttpNotAcceptable = true)
+    .AddXmlSerializerFormatters();
 
 builder.Services.AddDbContext<ApplicationDbContext>
     (options => options.UseNpgsql(builder.Configuration.GetConnectionString("PostgresConnection")
@@ -40,10 +41,13 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     await app.ApplyMigrationsAsync();
+    await app.SeedDataAsync();
 }
 
 app.UseHttpsRedirection();
 
+
 app.MapControllers();
+
 
 await app.RunAsync();
