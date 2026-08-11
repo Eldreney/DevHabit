@@ -37,23 +37,23 @@ public sealed record HabitDto
 }
 public sealed record FrequencyDto
 {
-    public FrequencyType FrequencyType { get; init; }
+    public required FrequencyType FrequencyType { get; init; }
 
-    public int TimePerPeriod { get; init; }
+    public required int TimePerPeriod { get; init; }
 }
 
 public sealed record TargetDto
 {
-    public int Value { get; init; }
+    public required int Value { get; init; }
 
     public string Unit { get; init; } = string.Empty;
 }
 
 public sealed record MileStoneDto
 {
-    public int Target { get; init; }
+    public required int Target { get; init; }
 
-    public int Current { get; init; }
+    public required int Current { get; init; }
 }
 
 

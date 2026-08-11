@@ -14,6 +14,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddControllers(options => options.ReturnHttpNotAcceptable = true)
+    .AddNewtonsoftJson()
     .AddXmlSerializerFormatters();
 
 builder.Services.AddDbContext<ApplicationDbContext>
