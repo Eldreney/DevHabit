@@ -1,4 +1,5 @@
-﻿using DevHabit.Api.Enums;
+﻿using System.Collections.ObjectModel;
+using DevHabit.Api.Enums;
 
 namespace DevHabit.Api.Entities;
 
@@ -29,6 +30,10 @@ public class Habit
     public DateTime? UpdatedAtUtc { get; set; }
     
     public DateTime? LastCompletedAtUtc { get; set; }
+
+    public ICollection<HabitTag> HabitTags { get; } = new List<HabitTag>();
+    
+    public ICollection<Tag> Tags { get; } = new List<Tag>();
 }
 
 

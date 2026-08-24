@@ -30,10 +30,10 @@ namespace DevHabit.Api.Controllers;
         [HttpGet("{id}")]
         public async Task<ActionResult<HabitDto>> GetHabit(string id)
         {
-            HabitDto? habit = await dbContext
+            HabitwithTagsDto? habit = await dbContext
                 .Habits
                 .Where(habit=>habit.Id == id)
-                .Select(HabitQueries.ProjectToDto())
+                .Select(HabitQueries.ProjectToHabitWitTagDto())
                 .FirstOrDefaultAsync();
 
             if (habit == null)
@@ -69,8 +69,7 @@ namespace DevHabit.Api.Controllers;
             
             return NoContent();
         }
-
-
+        
         [HttpPatch("{id}")]
         public async Task<ActionResult> PatchHabit(string id,[FromBody] JsonPatchDocument<HabitDto> patchDocument)
         { 

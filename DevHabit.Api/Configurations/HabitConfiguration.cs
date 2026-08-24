@@ -15,5 +15,8 @@ public class HabitConfiguration : IEntityTypeConfiguration<Habit>
         builder.OwnsOne(h => h.Frequency);
         builder.OwnsOne(h => h.Target,targetBuilder => targetBuilder.Property(t=>t.Unit).HasMaxLength(100));
         builder.OwnsOne(h => h.MileStone);
+        builder.HasMany(h => h.Tags)
+            .WithMany()
+            .UsingEntity<HabitTag>();
     }
 }
