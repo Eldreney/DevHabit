@@ -1,7 +1,10 @@
 ﻿using DevHabit.Api.Database;
 using DevHabit.Api.Dtos.Tag;
 using DevHabit.Api.Entities;
+using FluentValidation;
+using FluentValidation.Results;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
 namespace DevHabit.Api.Controllers;
@@ -46,9 +49,18 @@ public class TagsController(ApplicationDbContext dbContext) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<TagDto>> CreateTag([FromBody] CreateTagDto createTagDto)
-    {
-        Tag tag = createTagDto.ToEntity();
+    public async Task<ActionResult<TagDto>> CreateTag([FromBody] CreateTagDto createTagDto,[FromServices]IValidator<CreateTagDto>  validator,ProblemDetailsFactory detailsFactory)
+    { 
+       ValidationResult validationResult= await validator.ValidateAsync(createTagDto);
+       if (!validationResult.IsValid)
+       {
+         ProblemDetails problem = detailsFactory.CreateProblemDetails(HttpContext,StatusCodes.Status400BadRequest);
+         problem.Extensions.Add("errors",validationResult.ToDictionary());
+         return BadRequest(problem);
+         
+       }
+
+       Tag tag = createTagDto.ToEntity();
 
         if (await dbContext.Tags.AnyAsync(t => t.Name == tag.Name))
         {
