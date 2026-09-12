@@ -49,7 +49,9 @@ public class TagsController(ApplicationDbContext dbContext) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<TagDto>> CreateTag([FromBody] CreateTagDto createTagDto,[FromServices]IValidator<CreateTagDto>  validator,ProblemDetailsFactory detailsFactory)
+    public async Task<ActionResult<TagDto>> CreateTag([FromBody] CreateTagDto createTagDto,
+        [FromServices]IValidator<CreateTagDto>  validator,
+        ProblemDetailsFactory detailsFactory)
     { 
        ValidationResult validationResult= await validator.ValidateAsync(createTagDto);
        if (!validationResult.IsValid)
