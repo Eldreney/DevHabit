@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using DevHabit.Api.Database;
 using DevHabit.Api.Dtos.Habit;
 using DevHabit.Api.Entities;
+using DevHabit.Api.Enums;
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.JsonPatch;
@@ -17,16 +18,42 @@ namespace DevHabit.Api.Controllers;
 
 
         [HttpGet]
-        public async Task<ActionResult<HabitCollectionDto<List<HabitDto>>>> GetHabits()
+        public async Task<ActionResult<HabitCollectionDto<List<HabitDto>>>> GetHabits(
+            [FromQuery] HabitQueryParams  habitQueryParams
+           )
         {
-            List<HabitDto> habits = await dbContext
-                .Habits
+
+            habitQueryParams.search = habitQueryParams.search?.Trim();
+            
+            IQueryable<Habit> query = dbContext.Habits.AsNoTracking();
+            
+            if (!string.IsNullOrWhiteSpace(habitQueryParams.search))
+            {
+                string searchPattern = $"%{habitQueryParams.search}%";
+                query = query.Where(h => 
+                    EF.Functions.Like(h.Name, searchPattern) || 
+                    h.Description != null && EF.Functions.Like(h.Description, searchPattern)
+                );
+            }
+            
+            if (habitQueryParams.habitType.HasValue)
+            {
+                query = query.Where(h => h.Type == habitQueryParams.habitType.Value);
+            }
+
+            if (habitQueryParams.habitStatus.HasValue)
+            {
+                query = query.Where(h => h.Status == habitQueryParams.habitStatus.Value);
+            }
+            
+            List<HabitDto> habits = await query
                 .Select(HabitQueries.ProjectToDto())
                 .ToListAsync();
-            return Ok(new HabitCollectionDto<List<HabitDto>>()
+
+            return Ok(new HabitCollectionDto<List<HabitDto>>
             {
-                Data =  habits
-            });  
+                Data = habits
+            });
         }
 
         [HttpGet("{id}")]
